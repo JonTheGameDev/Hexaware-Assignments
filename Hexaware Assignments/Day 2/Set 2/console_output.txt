@@ -1,0 +1,105 @@
+
+==========================================================================
+TASK 1 - BST of claim IDs
+==========================================================================
+  insert 5042: added
+  insert 5017: added
+  insert 5088: added
+  insert 5003: added
+  insert 5029: added
+  insert 5061: added
+  insert 5101: added
+  insert 5010: added
+  insert 5035: added
+  insert 5075: added
+  insert 5017: duplicate ignored
+Inorder  : [5003, 5010, 5017, 5029, 5035, 5042, 5061, 5075, 5088, 5101]
+Preorder : [5042, 5017, 5003, 5010, 5029, 5035, 5088, 5061, 5075, 5101]
+Postorder: [5010, 5003, 5035, 5029, 5017, 5075, 5061, 5101, 5088, 5042]
+search(5035) -> (True, 4)
+search(9999) -> (False, 3)
+Empty tree: inorder [] | search(1) -> (False, 0)
+INORDER traversal (left, node, right) returns claims in sorted order, because every left subtree holds smaller IDs and every right subtree larger IDs. Preorder copies/serialises the tree, postorder deletes it.
+Complexity: insert/search O(h) = O(log n) balanced, O(n) if IDs arrive already sorted; space O(n).
+
+==========================================================================
+TASK 2 - Duplicate / near-duplicate claims via hashing
+==========================================================================
+   (1, 'POL-1001', '2026-09-12')
+   (2, 'pol-1001', '2026-09-12')
+   (3, 'POL - 1001', '2026-09-12')
+   (4, 'POL-1002', '2026-09-12')
+   (5, 'POL-1001', '2026-09-13')
+   (6, 'Pol-2200', '2026-09-14')
+   (7, 'POL-2200', '2026-09-14')
+   (8, 'POL-3300', '2026-09-15')
+
+Duplicate groups (normalised key -> claim IDs):
+  POL-1001|2026-09-12 -> [1, 2, 3]
+  POL-2200|2026-09-14 -> [6, 7]
+Not flagged: claim 4 (different policy), claim 5 (different incident date), claim 8 (unique).
+
+Tests: empty input -> [] | no duplicates -> [] | all identical -> [('A1|d', [1, 2, 3])]
+
+Collision demo with only 3 buckets:
+  bucket 0: ['POL-1002|2026-09-12', 'POL-2200|2026-09-14']
+  bucket 1: ['POL-1001|2026-09-12', 'POL-3300|2026-09-15']
+  bucket 2: ['POL-1001|2026-09-13']
+Collision handling: separate chaining - claims whose keys hash to the same bucket are kept in that bucket's list, and the full normalised key is compared on look-up, so two DIFFERENT claims sharing a bucket are never mistaken for duplicates. (Python's dict uses open addressing instead; same effect.)
+Normalisation (strip whitespace, upper-case) turns near-duplicates into identical keys.
+Complexity: O(n * L) time for n claims with key length L, O(n) space; nested comparison would be O(n^2).
+
+==========================================================================
+TASK 3 - Claim approval stages as a directed graph
+==========================================================================
+Adjacency list:
+  Registration -> ['Assessment']
+  Assessment   -> ['Surveyor', 'Settlement']
+  Surveyor     -> ['Assessment', 'Settlement']
+  Settlement   -> []
+BFS shortest path Registration -> Settlement: Registration -> Assessment -> Settlement  (2 step(s))
+BFS shortest path Registration -> Surveyor: Registration -> Assessment -> Surveyor  (2 step(s))
+BFS shortest path Surveyor -> Settlement: Surveyor -> Settlement  (1 step(s))
+BFS shortest path Settlement -> Registration: no path
+BFS shortest path Registration -> Registration: Registration  (0 step(s))
+
+DFS loop detection: Assessment -> Surveyor -> Assessment   (re-assessment loop)
+After removing Surveyor -> Assessment: no loop
+Empty graph: None None
+BFS explores stage by stage, so the first time it reaches the target is the fewest-steps route. DFS marks nodes GREY while on the current path; reaching a GREY node again is a back edge = a loop.
+Complexity: both O(V + E) time, O(V) space.
+
+==========================================================================
+TASK 4 - Longest run of consecutive days with more than 100 claims (sliding window)
+==========================================================================
+Daily claims: [80, 95, 120, 130, 99, 105, 140, 160, 175, 110, 90, 70, 101, 102, 60, 150, 100, 101]
+Longest run: 5 days, day 6 to day 10: [105, 140, 160, 175, 110]
+  test empty           : (0, 0)
+  test none above 100  : (0, 0)
+  test all above       : (0, 3)
+  test tie -> first run: (0, 1)
+The window [left, right] grows while days exceed 100 and resets to just after any day <= 100. O(n) time, O(1) space (one pass, no nested loops).
+
+==========================================================================
+TASK 5 - Merge two sorted claim lists (two pointers, no re-sorting)
+==========================================================================
+North: [1003, 1010, 1010, 1025, 1040]
+South: [1001, 1010, 1031, 1050, 1060, 1070]
+Merged: [1001, 1003, 1010, 1010, 1010, 1025, 1031, 1040, 1050, 1060, 1070]
+  test both empty     : []
+  test north empty    : [3, 4]
+  test south empty    : [1, 2]
+  test all duplicates : [5, 5, 5, 5]
+One pointer per list; always take the smaller head. O(n + m) time, O(n + m) output space; sorting the concatenation would cost O((n+m) log(n+m)).
+
+==========================================================================
+COMPLEXITY TABLE
+==========================================================================
+Solution                      Time                              Space
+BST insert/search             O(log n) balanced / O(n) skewed   O(n)
+BST traversals                O(n)                              O(h)
+Hash duplicate detection      O(n*L) average                    O(n)
+BFS shortest path             O(V+E)                            O(V)
+DFS loop detection            O(V+E)                            O(V)
+Sliding window longest run    O(n)                              O(1)
+Two-pointer merge             O(n+m)                            O(n+m)

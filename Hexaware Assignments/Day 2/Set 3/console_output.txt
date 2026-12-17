@@ -1,0 +1,78 @@
+
+==========================================================================
+TASK 1 - BST of hub codes: height and the effect of sorted input
+==========================================================================
+Insertion order: ['NAG', 'HYD', 'DEL', 'MAA', 'BOM', 'CCU', 'BLR', 'AMD', 'JAI', 'PNQ']
+Inorder (sorted): ['AMD', 'BLR', 'BOM', 'CCU', 'DEL', 'HYD', 'JAI', 'MAA', 'NAG', 'PNQ']
+Height: 6
+search(BLR) -> (True, 5)
+search(LKO) -> (False, 4)
+
+Sorted insertion order: ['AMD', 'BLR', 'BOM', 'CCU', 'DEL', 'HYD', 'JAI', 'MAA', 'NAG', 'PNQ']
+Height with sorted input: 10 (= n, the tree is a straight chain); search('PNQ') -> (True, 10)
+Same hubs, middle-first order ['HYD', 'BOM', 'BLR', 'AMD', 'DEL', 'CCU', 'NAG', 'MAA', 'JAI', 'PNQ']: height 4 (balanced, ceil(log2(11)) = 4)
+Empty tree height: 0
+Explanation: a BST puts every new key under the first free branch. If keys arrive in sorted order each one goes to the right of the previous, so the tree degenerates into a linked list: height n and O(n) search instead of O(log n). Randomised or middle-first order (or a self-balancing tree such as AVL / red-black) keeps the height near log2(n).
+
+==========================================================================
+TASK 2 - Parcel tracking look-up and double-scan check
+==========================================================================
+Look-up TRK1001: [('NAG', '08:05'), ('HYD', '14:20'), ('HYD', '14:22')]
+Look-up TRK9999: not found
+
+Parcels scanned twice (or more) at the same hub:
+  TRK1001 at HYD: 2 scans at ['14:20', '14:22']
+  TRK1002 at DEL: 3 scans at ['09:00', '09:03', '09:40']
+Not flagged: TRK1003 (scanned at two DIFFERENT hubs - normal journey), TRK1004 (single scan).
+Empty input -> {} | lookup -> {}
+Design: a hash map keyed by tracking number gives O(1) average look-up; a second map keyed by (tracking number, hub) counts scans, so any count above 1 is a double scan. One pass: O(n) time, O(n) space, versus O(n^2) for comparing every pair of scans.
+
+==========================================================================
+TASK 3 - Hub network: fewest hops (BFS) and reachability from the depot (DFS)
+==========================================================================
+Adjacency list (10 hubs, two-way routes; NAG = central depot):
+  NAG : ['DEL', 'BOM', 'HYD', 'CCU']
+  DEL : ['NAG', 'AMD', 'CCU']
+  BOM : ['NAG', 'AMD', 'BLR']
+  AMD : ['DEL', 'BOM']
+  HYD : ['NAG', 'BLR', 'MAA']
+  BLR : ['BOM', 'HYD', 'MAA']
+  MAA : ['HYD', 'BLR', 'CCU']
+  CCU : ['NAG', 'DEL', 'MAA']
+  GAU : ['IXA']
+  IXA : ['GAU']
+Fewest hops DEL -> MAA: DEL -> CCU -> MAA  (2 hop(s))
+Fewest hops AMD -> MAA: AMD -> DEL -> CCU -> MAA  (3 hop(s))
+Fewest hops BOM -> CCU: BOM -> NAG -> CCU  (2 hop(s))
+Fewest hops NAG -> NAG: NAG  (0 hop(s))
+Fewest hops DEL -> GAU: no route
+
+DFS from central depot NAG reaches 8 hubs, visit order: ['NAG', 'DEL', 'AMD', 'BOM', 'BLR', 'MAA', 'HYD', 'CCU']
+Not reachable from NAG: ['GAU', 'IXA'] -> candidates for a new link
+Unknown hub -> None
+BFS visits hubs in order of hop distance, so the first time it meets the target is the minimum-hop route. DFS goes as deep as possible before backtracking and is ideal for 'everything reachable' questions. An adjacency list stores only real routes (O(V+E)) where a matrix would need V^2 cells. Both traversals: O(V+E) time, O(V) space.
+
+==========================================================================
+TASK 4 - 4-hour window with the highest average parcel count (sliding window)
+==========================================================================
+Hourly parcel counts (00:00-23:00):
+  [120, 90, 70, 60, 55, 80, 150, 260, 340, 410, 380, 300, 280, 310, 390, 420, 450, 360, 280, 220, 180, 150, 140, 130]
+Best 4-hour window: 14:00-18:00, average 405.00 parcels/hour, window [390, 420, 450, 360]
+Brute-force check agrees: True
+Edge cases: fewer than 4 hours -> None | empty -> None | all equal -> (0, 5.0)
+Slide the window by adding the new hour and dropping the oldest, so each step is O(1). The highest sum also has the highest average (same window size). Total O(n) time, O(1) space; brute force O(n*k).
+
+==========================================================================
+TASK 5 - Is the delivery route a palindrome of hub codes? (two pointers)
+==========================================================================
+  'DEL-BOM-BLR-BOM-DEL'              -> ['DEL', 'BOM', 'BLR', 'BOM', 'DEL'] -> True
+  'del > bom > blr > bom > del'      -> ['DEL', 'BOM', 'BLR', 'BOM', 'DEL'] -> True
+  'NAG, HYD, MAA, HYD, NAG'          -> ['NAG', 'HYD', 'MAA', 'HYD', 'NAG'] -> True
+  'DELBOMBLRBOMDEL'                  -> ['DEL', 'BOM', 'BLR', 'BOM', 'DEL'] -> True
+  'DEL-BOM-BLR-HYD-DEL'              -> ['DEL', 'BOM', 'BLR', 'HYD', 'DEL'] -> False
+  'DEL-MAA-LED'                      -> ['DEL', 'MAA', 'LED'] -> False
+  'NAG'                              -> ['NAG'] -> True
+  ''                                 -> [] -> True
+  'BOM-BOM'                          -> ['BOM', 'BOM'] -> True
+  '  Del / Bom /bOm / DEL  '         -> ['DEL', 'BOM', 'BOM', 'DEL'] -> True
+Hub codes are compared as whole tokens: 'DEL-MAA-LED' reads the same letter by letter but the route DEL -> MAA -> LED is not a mirror of hubs, so it is correctly rejected. An empty route is treated as a palindrome (nothing to mismatch). Two pointers start at both ends and move inward comparing hub codes: O(n) time, O(1) extra space apart from the cleaned token list.
