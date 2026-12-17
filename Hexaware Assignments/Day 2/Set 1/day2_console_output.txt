@@ -1,0 +1,80 @@
+
+========================================================================
+TASK 1 - BST of product categories
+========================================================================
+Insertion order: ['Electronics', 'Books', 'Toys', 'Appliances', 'Furniture', 'Grocery', 'Sports', 'Beauty', 'Automotive', 'Clothing', 'Garden', 'Jewellery', 'Mobiles', 'Pharmacy', 'Stationery']
+Inorder   (sorted A-Z): ['Appliances', 'Automotive', 'Beauty', 'Books', 'Clothing', 'Electronics', 'Furniture', 'Garden', 'Grocery', 'Jewellery', 'Mobiles', 'Pharmacy', 'Sports', 'Stationery', 'Toys']
+Preorder  (root first) : ['Electronics', 'Books', 'Appliances', 'Beauty', 'Automotive', 'Clothing', 'Toys', 'Furniture', 'Grocery', 'Garden', 'Sports', 'Jewellery', 'Mobiles', 'Pharmacy', 'Stationery']
+Postorder (root last)  : ['Automotive', 'Beauty', 'Appliances', 'Clothing', 'Books', 'Garden', 'Pharmacy', 'Mobiles', 'Jewellery', 'Stationery', 'Sports', 'Grocery', 'Furniture', 'Toys', 'Electronics']
+Tree height: 8
+search('Garden') -> FOUND in 5 comparisons
+search('Laptops') -> NOT FOUND in 7 comparisons
+Complexity: insert/search O(h) - O(log n) when balanced, O(n) if input is sorted (degenerate tree).
+
+========================================================================
+TASK 2 - Hash table with chaining vs built-in dict (SKU look-up)
+========================================================================
+Table size 5, six SKUs inserted:
+  bucket 0: ['SKU-1001', 'SKU-1006']
+  bucket 1: ['SKU-1002']
+  bucket 2: ['SKU-1003']
+  bucket 3: ['SKU-1004']
+  bucket 4: ['SKU-1005']
+COLLISION: ['SKU-1001', 'SKU-1006'] all hash to bucket 0 -> stored in a chain; get('SKU-1006') = product-1006
+
+100,000 SKUs  (final table size 262144, load 0.38, longest chain 2)
+  Custom chaining : build 0.4523s | 100,000 look-ups 0.1301s
+  Built-in dict   : build 0.0141s | 100,000 look-ups 0.0105s
+  dict is ~12.4x faster on look-ups (C implementation, open addressing).
+Complexity: average O(1) put/get; worst case O(n) if all keys collide. Space O(n).
+
+========================================================================
+TASK 3 - Deployment order and circular-dependency detection
+========================================================================
+Dependencies (service -> needs):
+  cart -> pricing
+  pricing -> inventory
+  cart -> auth
+  checkout -> cart
+  checkout -> payment
+  payment -> auth
+  inventory -> database
+  auth -> database
+  search -> inventory
+Adjacency (deploy-before): {'auth': ['cart', 'payment'], 'cart': ['checkout'], 'checkout': [], 'database': ['auth', 'inventory'], 'inventory': ['pricing', 'search'], 'payment': ['checkout'], 'pricing': ['cart'], 'search': []}
+
+Valid deployment order (BFS / Kahn): ['database', 'auth', 'inventory', 'payment', 'pricing', 'search', 'cart', 'checkout']
+Valid deployment order (DFS)       : ['database', 'inventory', 'search', 'pricing', 'auth', 'payment', 'cart', 'checkout']
+
+Add circular dependency: database -> checkout
+BFS (Kahn): None  => None means a cycle blocks deployment
+DFS cycle detected (each service needs the next): auth -> database -> checkout -> cart -> auth
+Complexity: O(V + E) time and O(V) space for both BFS and DFS.
+
+========================================================================
+TASK 4 - Busiest continuous 3-hour window (sliding window)
+========================================================================
+Requests per minute (avg) for hours 0-23:
+  [733, 662, 653, 510, 652, 893, 817, 536, 665, 377, 508, 880, 569, 855, 208, 301, 484, 768, 2100, 2600, 2300, 593, 443, 426]
+Busiest window: 18:00-21:00 with sum 7000 (avg 2333.3 rpm per hour)
+Brute-force check: 18 == 18
+Complexity: O(n) time, O(1) space (brute force re-summing is O(n*k)).
+
+========================================================================
+TASK 5 - Two pointers: pairs that add to the gift-card value
+========================================================================
+target=1250: [(250, 1000), (500, 750)]
+target=1000: [(250, 750), (500, 500)]
+target=5000: []
+Empty list: []
+Complexity: O(n) time, O(1) extra space (needs sorted input; brute force is O(n^2)).
+
+========================================================================
+DECISION TABLE
+========================================================================
+Problem                           Structure / pattern                       Reason
+Browse/search categories in order Binary Search Tree                        Sorted traversal + O(log n) search when balanced
+Instant SKU look-up               Hash table (chaining) / dict              Average O(1) get/put; chaining resolves collisions
+Deployment ordering               Directed graph + BFS/DFS topological sort Models dependencies; detects cycles in O(V+E)
+Busiest 3-hour window             Sliding window                            Reuses previous sum: O(n) instead of O(n*k)
+Pairs summing to gift value       Two pointers on sorted list               O(n) with O(1) space instead of O(n^2)

@@ -1,0 +1,90 @@
+
+========================================================================
+TASK 1 - Linear search vs Binary search (orders sorted by orderId)
+========================================================================
+Records loaded: 50150
+orderId=     1: linear idx=     0 comps=     1 | binary idx=     0 comps= 15
+orderId= 25075: linear idx= 25074 comps= 25075 | binary idx= 25074 comps=  1
+orderId= 50150: linear idx= 50149 comps= 50150 | binary idx= 50149 comps= 16
+orderId= 51149: linear idx=    -1 comps= 50150 | binary idx=    -1 comps= 16
+
+1,000 random look-ups -> linear: 1.0061s | binary: 0.0031s | speed-up ~329x
+Explanation: linear search inspects ~n/2 = 25,000 records on average (O(n)); binary search halves the range each step so it needs at most ceil(log2(50,000)) = 16 comparisons (O(log n)). Cost of binary search: data must be sorted first (O(n log n), paid once).
+
+========================================================================
+TASK 2 - Sorting orders by amount (descending)
+========================================================================
+Paper-trace input: [450, 120, 980, 300, 760, 210]
+Bubble sort (O(n^2)) - first three passes (largest amount 'bubbles' to the front):
+  After pass 1: [450, 980, 300, 760, 210, 120]
+  After pass 2: [980, 450, 760, 300, 210, 120]
+  After pass 3: [980, 760, 450, 300, 210, 120]
+Merge sort (O(n log n)) - split/merge trace:
+  split [450, 120, 980, 300, 760, 210] -> [450, 120, 980] | [300, 760, 210]
+    split [450, 120, 980] -> [450] | [120, 980]
+      split [120, 980] -> [120] | [980]
+      merge -> [980, 120]
+    merge -> [980, 450, 120]
+    split [300, 760, 210] -> [300] | [760, 210]
+      split [760, 210] -> [760] | [210]
+      merge -> [760, 210]
+    merge -> [760, 300, 210]
+  merge -> [980, 760, 450, 300, 210, 120]
+
+Benchmark on 10,000 records:
+  Bubble sort  O(n^2)      :   2.6025s
+  Merge sort   O(n log n)  :   0.0119s
+  Built-in sorted (Timsort):   0.0010s
+  All three agree: True
+  Top-5 dispatch ranking: [(344, 4999.54), (1599, 4999.5), (4393, 4999.11), (1358, 4997.88), (9787, 4997.25)]
+
+========================================================================
+TASK 3 - Duplicate order detection (hash map)
+========================================================================
+Scanned 50150 orders in 0.0186s -> 150 duplicates flagged
+  order 50001 duplicates order 3035  (customer=4072, amount=3840.26, minute=2026-10-14 01:25)
+  order 50002 duplicates order 34475  (customer=6369, amount=754.29, minute=2026-10-14 16:16)
+  order 50003 duplicates order 2208  (customer=2056, amount=558.41, minute=2026-10-14 01:02)
+  order 50004 duplicates order 19066  (customer=6979, amount=4888.1, minute=2026-10-14 09:00)
+  order 50005 duplicates order 5352  (customer=8166, amount=2360.68, minute=2026-10-14 02:31)
+Complexity: Time O(n) - one pass, O(1) average dict insert/look-up. Space O(n) - dictionary of up to n keys.
+A nested-loop comparison would be O(n^2) = ~2.5 billion comparisons for 50,000 orders.
+
+========================================================================
+TASK 4 - Stack (undo order edit) and Queue (dispatch line)
+========================================================================
+-- Custom Stack: undo last order edit --
+  edit amount -> 650.0   state={'orderId': 101, 'amount': 650.0, 'status': 'NEW'}
+  edit status -> PACKED   state={'orderId': 101, 'amount': 650.0, 'status': 'PACKED'}
+  edit amount -> 700.0   state={'orderId': 101, 'amount': 700.0, 'status': 'PACKED'}
+  UNDO restore amount = 650.0   state={'orderId': 101, 'amount': 650.0, 'status': 'PACKED'}
+  UNDO restore status = NEW   state={'orderId': 101, 'amount': 650.0, 'status': 'NEW'}
+  UNDO restore amount = 500.0   state={'orderId': 101, 'amount': 500.0, 'status': 'NEW'}
+
+-- Custom Queue: dispatch line (FIFO) --
+  enqueue 201
+  enqueue 202
+  enqueue 203
+  enqueue 204
+  dispatch 201  (remaining 3)
+  dispatch 202  (remaining 2)
+  dispatch 203  (remaining 1)
+  dispatch 204  (remaining 0)
+
+Benchmark (100,000 push/pop each):
+  Stack  custom class : 0.0120s | built-in list        : 0.0068s
+  Queue  custom linked: 0.0334s | collections.deque    : 0.0068s | list.pop(0): 0.7322s
+Observation: built-ins are faster (C implementation, no Python method-call overhead). list.pop(0) is O(n) because every element shifts - never use it as a queue; deque.popleft() is O(1).
+
+========================================================================
+TASK 5 - Minimum notes/coins for a refund (Greedy vs DP)
+========================================================================
+INR denominations, refund 3786: greedy -> {2000: 1, 500: 3, 200: 1, 50: 1, 20: 1, 10: 1, 5: 1, 1: 1}  (notes/coins = 10)
+INR denominations, refund 1499: greedy -> {500: 2, 200: 2, 50: 1, 20: 2, 5: 1, 2: 2}  (notes/coins = 10)
+Greedy happens to be optimal here because the Indian denomination set is a 'canonical' coin system.
+
+Failure case: denominations [1, 3, 4], refund 6
+  Greedy -> {4: 1, 1: 2}  = 3 coins (4+1+1)
+  DP     -> {3: 2}  = 2 coins (3+3)  <-- optimal
+Another: [1, 5, 10, 12], refund 15: greedy 4 coins {12: 1, 1: 3} vs DP 2 coins {5: 1, 10: 1}
+Complexity: Greedy O(k log k) time (k denominations), O(1) space, but not always optimal. DP O(amount x k) time, O(amount) space, always optimal.
