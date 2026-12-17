@@ -1,0 +1,99 @@
+
+==========================================================================
+TASK 1 - Patient look-up: linear vs binary search (20,000 records)
+==========================================================================
+  first record  : linear idx      0 | binary idx      0
+  middle record : linear idx  10000 | binary idx  10000
+  last record   : linear idx  19999 | binary idx  19999
+  missing ID    : linear idx     -1 | binary idx     -1
+
+1,000 look-ups -> linear 0.3979s | binary 0.0015s | binary ~257x faster
+Why: linear search checks ~10,000 records per look-up on average (O(n)); binary search needs at most 15 steps (log2 20,000 = 14.3, so O(log n)). Binary search requires the roster to stay sorted by patient ID.
+
+==========================================================================
+TASK 2 - Sort by urgency, then arrival time: selection sort vs quick sort
+==========================================================================
+PAPER TRACE - selection sort on (name, urgency, arrival); smaller (urgency, arrival) goes first
+  Start : [P1(3,09:20), P2(1,09:45), P3(4,08:50), P4(2,09:05), P5(1,09:10), P6(3,08:30)]
+  Pass 1: minimum of positions 1-6 is P5 -> swap with position 1
+          [P5(1,09:10), P2(1,09:45), P3(4,08:50), P4(2,09:05), P1(3,09:20), P6(3,08:30)]
+  Pass 2: minimum of positions 2-6 is P2 -> already in place, no swap
+          [P5(1,09:10), P2(1,09:45), P3(4,08:50), P4(2,09:05), P1(3,09:20), P6(3,08:30)]
+  Pass 3: minimum of positions 3-6 is P4 -> swap with position 3
+          [P5(1,09:10), P2(1,09:45), P4(2,09:05), P3(4,08:50), P1(3,09:20), P6(3,08:30)]
+  Pass 4: minimum of positions 4-6 is P6 -> swap with position 4
+          [P5(1,09:10), P2(1,09:45), P4(2,09:05), P6(3,08:30), P1(3,09:20), P3(4,08:50)]
+  Pass 5: minimum of positions 5-6 is P1 -> already in place, no swap
+          [P5(1,09:10), P2(1,09:45), P4(2,09:05), P6(3,08:30), P1(3,09:20), P3(4,08:50)]
+  Result : critical first, ties broken by earlier arrival.
+
+Benchmark on 5,000 appointments (correct vs built-in: selection True, quick True)
+  Algorithm            Swaps   Comparisons   Time (s)
+  Selection sort       4,990    12,497,500     1.6438
+  Quick sort          39,014        73,387     0.0139
+  Built-in sorted          -             -     0.0018
+First 5 on the doctor's list: [(124, 'Critical', 817), (3842, 'Critical', 818), (4630, 'Critical', 823), (2712, 'Critical', 826), (858, 'Critical', 827)]
+Observation: selection sort makes the FEWEST swaps (at most n-1) but always ~n^2/2 comparisons, so it is slow. Quick sort makes more swaps (~n log n) but far fewer comparisons: O(n log n) average, O(n^2) worst (avoided here with a random pivot). Selection sort is unstable; quick sort is also unstable, which is safe here because (urgency, arrival) is unique.
+
+==========================================================================
+TASK 3 - Double-booked slots (same patient, same slot)
+==========================================================================
+Bookings: 20,100 (including 100 deliberate double-bookings)
+  Hash set  : 100 flagged in 0.0035s
+  List scan : 100 flagged in 3.1996s  (~924x slower)
+  Both methods agree: True
+Most suitable structure: a hash set of (patientId, slot) pairs - an O(1) average membership test and insert, so the whole day is O(n) time and O(n) space, and a booking can be rejected the moment it is requested.
+A list scan is O(n) per booking, i.e. O(n^2) overall: about 201,994,950 comparisons here, growing four-fold when volume doubles. It is unacceptable at hospital volumes.
+
+==========================================================================
+TASK 4 - Walk-in token Queue and 'recent patients viewed' Stack
+==========================================================================
+  Token 101 issued to Asha
+  Token 102 issued to Ravi
+  Token 103 issued to Meena
+  Token 104 issued to Karthik
+  Token 105 issued to Divya
+  Token 106 issued to Suresh
+  Waiting: 6 (buffer grew to 8) | next: (101, 'Asha')
+  Now calling: (101, 'Asha')
+  Now calling: (102, 'Ravi')
+  Now calling: (103, 'Meena')
+  Token 107 issued to Latha (wrap-around reuse of buffer)
+  Now calling: (104, 'Karthik')
+  Now calling: (105, 'Divya')
+  Now calling: (106, 'Suresh')
+  Now calling: (107, 'Latha')
+  Edge case -> no patients waiting
+
+Doctor opens patient files (stack, most recent on top):
+  viewed PT-4411 Asha       recent(3) = ['PT-4411 Asha']
+  viewed PT-2087 Ravi       recent(3) = ['PT-2087 Ravi', 'PT-4411 Asha']
+  viewed PT-9132 Meena      recent(3) = ['PT-9132 Meena', 'PT-2087 Ravi', 'PT-4411 Asha']
+  viewed PT-3301 Karthik    recent(3) = ['PT-3301 Karthik', 'PT-9132 Meena', 'PT-2087 Ravi']
+  Back button -> PT-3301 Karthik | now showing PT-9132 Meena
+  Edge case -> history is empty
+Queue = FIFO (fair token order). Stack = LIFO (latest viewed patient first). All operations O(1).
+
+==========================================================================
+TASK 5 - Dynamic programming: maximum appointments in a shift (greedy comparison)
+==========================================================================
+Shift slots: 09:00-10:00, 09:30-11:00, 10:00-10:45, 10:30-12:00, 11:00-11:30, 11:30-13:00, 12:00-12:30, 12:15-14:00, 13:00-13:30, 13:20-15:00, 14:00-14:30, 14:30-16:00
+
+DP optimum         : 7 appointments -> 09:00-10:00, 10:00-10:45, 11:00-11:30, 12:00-12:30, 13:00-13:30, 14:00-14:30, 14:30-16:00
+Greedy earliest_finish : 7 appointments -> 09:00-10:00, 10:00-10:45, 11:00-11:30, 12:00-12:30, 13:00-13:30, 14:00-14:30, 14:30-16:00
+Greedy shortest        : 5 appointments -> 11:00-11:30, 12:00-12:30, 13:00-13:30, 14:00-14:30, 14:30-16:00
+Greedy earliest_start  : 7 appointments -> 09:00-10:00, 10:00-10:45, 11:00-11:30, 11:30-13:00, 13:00-13:30, 14:00-14:30, 14:30-16:00
+
+Counter-example where greedy 'shortest first' fails:
+  slots 00:00-06:00, 05:00-07:00, 06:00-12:00
+  greedy shortest-first -> 1 (05:00-07:00) | DP -> 2 (00:00-06:00, 06:00-12:00)
+Counter-example where 'earliest start' fails:
+  slots 09:00-17:00, 09:20-10:00, 10:10-10:50, 11:00-11:40
+  greedy earliest-start -> 1 | DP -> 3 (09:20-10:00, 10:10-10:50, 11:00-11:40)
+
+Weighted variant (maximise total consultation minutes, long procedures worth more):
+  slots 09:00-10:00, 09:00-12:00, 11:00-12:00, 12:00-13:00
+  greedy earliest-finish -> 3 appts, 180 min | DP -> 2 appts, 240 min (09:00-12:00, 12:00-13:00)
+
+Test data: DP matches exhaustive search on 200 random cases: True
+Complexity: DP O(n log n) (sort + binary search) time, O(n) space; greedy earliest-finish O(n log n) time, O(1) extra space. For pure appointment COUNT, earliest-finish greedy is provably optimal and equals DP. Greedy shortest-first / earliest-start can fail; once slots carry different values (minutes, fees) greedy fails and DP is required.

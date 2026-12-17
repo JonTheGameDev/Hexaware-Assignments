@@ -1,0 +1,108 @@
+
+==========================================================================
+TASK 1 - Searching 100,000 sorted transaction IDs: comparison counts
+==========================================================================
+Case                         Binary search   Linear search
+Best (target found first)                1               1
+Average (successful)                 15.69         50852.8   (theory linear (n+1)/2 = 50000.5)
+Worst                                   17          100000
+Unsuccessful binary searches took [16, 17, 17] comparisons; floor(log2 n)+1 = 17 is the ceiling.
+1,000 look-ups: linear 2.0461s | binary 0.0021s | binary ~957x faster
+Binary search requires sorted data; it halves the search range each step -> O(log n).
+
+==========================================================================
+TASK 2 - Statement sorted by posting date: insertion sort vs merge sort
+==========================================================================
+Posting order received (unsorted): ['Cash deposit', 'Cheque payment', 'Service fee', 'Salary credit', 'Card purchase']
+
+Insertion sort (stable):
+  Time      Description              Amount   Balance
+  09:00:00  Salary credit              5000      5000
+  10:15:00  Cash deposit               2000      7000
+  10:15:00  Cheque payment            -6500       500
+  10:15:00  Service fee                 -50       450
+  11:30:00  Card purchase              -300       150
+
+Merge sort (stable):
+  Time      Description              Amount   Balance
+  09:00:00  Salary credit              5000      5000
+  10:15:00  Cash deposit               2000      7000
+  10:15:00  Cheque payment            -6500       500
+  10:15:00  Service fee                 -50       450
+  11:30:00  Card purchase              -300       150
+
+Selection sort (UNSTABLE, for comparison):
+  Time      Description              Amount   Balance
+  09:00:00  Salary credit              5000      5000
+  10:15:00  Cheque payment            -6500     -1500  <-- OVERDRAWN
+  10:15:00  Service fee                 -50     -1550  <-- OVERDRAWN
+  10:15:00  Cash deposit               2000       450
+  11:30:00  Card purchase              -300       150
+
+Insertion == Merge: True
+Stability = records with equal keys keep their original relative order.
+Three transactions share 10:15:00. The stable sorts keep Deposit -> Cheque -> Fee, so the balance never goes negative. The unstable sort moved the deposit behind the cheque, so the customer's statement shows a false overdraft and a wrong fee-trigger. With ties on a timestamp, only a stable sort preserves the true posting sequence.
+
+Timing on 4,000 postings: insertion 0.362s | merge 0.0066s | built-in 0.0006s | all equal: True
+Insertion sort: best O(n) (already sorted), average/worst O(n^2), space O(1), stable.
+Merge sort: O(n log n) in all cases, space O(n), stable.
+
+==========================================================================
+TASK 3 - Duplicate postings (same account, amount, merchant within 60 seconds)
+==========================================================================
+Transactions: 100200 | injected duplicates: 200 | flagged: 200 | time 0.127s
+  txn 100107 duplicates an earlier posting: account=97713, amount=3496.44, merchant=MERCH-19
+  txn 100066 duplicates an earlier posting: account=78452, amount=19764.01, merchant=MERCH-16
+  txn 100120 duplicates an earlier posting: account=45185, amount=6913.93, merchant=MERCH-02
+Cross-check vs brute force on a subset: True
+Data structure: hash map (dict) keyed by (account, amount, merchant) storing the last timestamp.
+A duplicate is a key already present whose last timestamp is <= 60 s ago. One pass after sorting by time.
+Complexity: O(n) for the scan, O(n log n) if sorting is needed, O(n) space. Brute force is O(n^2).
+
+==========================================================================
+TASK 4 - Queue (manual-review backlog) and Stack (reverse last adjustment)
+==========================================================================
+Manual-review backlog - first in, first out (queue grew from capacity 4 to 8)
+  Next to review: TXN-9001 (large transfer)
+  Reviewed: TXN-9001 (large transfer)
+  Reviewed: TXN-9002 (foreign card)
+  Reviewed: TXN-9003 (duplicate?)
+  Reviewed: TXN-9004 (limit breach)
+  Reviewed: TXN-9005 (new payee)
+  Reviewed: TXN-9006 (chargeback)
+  Reviewed: TXN-9007 (late arrival)
+  Edge case -> queue is empty
+
+Balance adjustments - 'reverse last adjustment' (stack, last in first out)
+  applied Interest credit    120 -> balance 10120
+  applied Penalty fee       -500 -> balance 9620
+  applied Goodwill refund    250 -> balance 9870
+  REVERSED Goodwill refund   -250 -> balance 9620
+  REVERSED Penalty fee        500 -> balance 10120
+  REVERSED Interest credit   -120 -> balance 10000
+  Edge case -> stack is empty
+Queue: FIFO fairness for review cases. Stack: LIFO because only the most recent adjustment may be undone. All operations O(1); space O(n).
+
+==========================================================================
+TASK 5 - Highest and lowest transaction amount: divide and conquer vs brute force
+==========================================================================
+Sample [450.0, 120.5, 980.0, 15.25, 760.0, 3300.0, 210.0, 87.0] -> D&C (15.25, 3300.0), comparisons 10 | brute (15.25, 3300.0), comparisons 14
+
+100,000 amounts: D&C min=27.49 max=999994.41 comparisons=165,534 time 0.0146s
+                 brute min=27.49 max=999994.41 comparisons=199,998 time 0.0038s
+Results match: True
+Comparisons: D&C 165,534 vs brute 2(n-1) = 199,998 (17% fewer). D&C needs 3n/2 - 2 comparisons when n is a power of two; a little more here because 100,000 splits into odd-sized halves.
+Both are O(n) time; D&C uses O(log n) recursion stack. In Python the extra function calls make D&C slower in wall-clock time even though it makes fewer comparisons.
+
+==========================================================================
+COMPLEXITY TABLE
+==========================================================================
+Algorithm                 Best        Average     Worst       Space            Why
+Binary search             O(1)        O(log n)    O(log n)    O(1)             sorted data, O(log n) look-up
+Linear search             O(1)        O(n)        O(n)        O(1)             no preparation, tiny data
+Insertion sort            O(n)        O(n^2)      O(n^2)      O(1)             stable, good for tiny/nearly sorted
+Merge sort                O(n log n)  O(n log n)  O(n log n)  O(n)             stable, guaranteed speed
+Hash-map duplicate scan   O(n)        O(n)        O(n) *      O(n)             O(1) key look-up
+Queue / Stack ops         O(1)        O(1)        O(1)        O(n)             FIFO review / LIFO undo
+Min-max D&C / brute       O(n)        O(n)        O(n)        O(log n) / O(1)  3n/2 vs 2n comparisons
+* hash worst case O(n) per operation only if every key collides; average O(1).
