@@ -1,0 +1,299 @@
+DAY 3 – AGILE AND SCRUM
+=======================
+
+SET 1 – ONLINE GROCERY DELIVERY APPLICATION
+===========================================
+
+TASK 1 – PRODUCT VISION AND SCRUM ROLES
+=======================================
+
+Product Vision Statement
+------------------------
+
+To provide customers with a convenient and reliable online grocery shopping platform that enables
+them to browse products, compare prices, place orders and receive groceries at their doorstep
+through secure payments and efficient home delivery.
+
+Scrum Roles and Anti-patterns
+-----------------------------
+
+Scrum Role      Responsibility                             Anti-pattern
+-------------   ----------------------------------------   -----------------------------------------
+Product Owner   Defines product vision, manages and        Unavailable to the team and fails to
+                prioritises the Product Backlog.           clarify requirements.
+
+Scrum Master    Facilitates Scrum events, removes          Acts as a traditional project manager and
+                obstacles and ensures Scrum practices      assigns tasks to developers.
+                are followed.
+
+Developers      Design, develop, test and deliver a        Work in isolated silos without
+                usable product Increment.                  collaboration or shared responsibility.
+
+TASK 2 – EPICS AND USER STORIES
+===============================
+
+Epic 1 – Browse and Search
+--------------------------
+
+ID     User Story
+----   ---------------------------------------------------------------------------------------------
+US01   As a customer, I want to browse grocery products by category so that I can easily find
+       products.
+
+US02   As a customer, I want to search for products by name so that I can quickly locate specific
+       items.
+
+US03   As a customer, I want to view product details and prices so that I can make informed
+       purchasing decisions.
+
+US04   As a customer, I want to filter products by price range so that I can find products within my
+       budget.
+
+Epic 2 – Cart and Checkout
+--------------------------
+
+ID     User Story
+----   ---------------------------------------------------------------------------------------------
+US05   As a customer, I want to add products to my shopping cart so that I can purchase multiple
+       items together.
+
+US06   As a customer, I want to update product quantities in my cart so that I can adjust my order
+       before checkout.
+
+US07   As a customer, I want to select a delivery address so that my groceries are delivered to the
+       correct location.
+
+US08   As a customer, I want to pay for my order using an online payment method so that I can
+       complete my purchase conveniently.
+
+Epic 3 – Delivery Tracking
+--------------------------
+
+ID     User Story
+----   ---------------------------------------------------------------------------------------------
+US09   As a customer, I want to view my order confirmation so that I know my order has been placed
+       successfully.
+
+US10   As a customer, I want to view my order status so that I know whether my order is being
+       prepared or dispatched.
+
+US11   As a customer, I want to view the delivery agent's current location on a map so that I can
+       estimate when my groceries will arrive.
+
+US12   As a customer, I want to receive delivery notifications so that I stay informed about
+       important order updates.
+
+TASK 3 – INVEST CHECKLIST
+=========================
+
+INVEST Evaluation
+-----------------
+
+ID     Independent   Negotiable   Valuable   Estimable   Small   Testable
+----   -----------   ----------   --------   ---------   -----   --------
+US01   Yes           Yes          Yes        Yes         Yes     Yes
+US02   Yes           Yes          Yes        Yes         Yes     Yes
+US03   Yes           Yes          Yes        Yes         Yes     Yes
+US04   Yes           Yes          Yes        Yes         Yes     Yes
+US05   Yes           Yes          Yes        Yes         Yes     Yes
+US06   Yes           Yes          Yes        Yes         Yes     Yes
+US07   Yes           Yes          Yes        Yes         Yes     Yes
+US08   Yes           Yes          Yes        Yes         Yes     Yes
+US09   Yes           Yes          Yes        Yes         Yes     Yes
+US10   Yes           Yes          Yes        Yes         Yes     Yes
+US11   Yes           Yes          Yes        Yes         Yes     Yes
+US12   Yes           Yes          Yes        Yes         Yes     Yes
+
+Stories That Initially Failed INVEST and Their Rewritten Versions
+-----------------------------------------------------------------
+
+Story 1 – Checkout
+
+Original: As a customer, I want to complete checkout so that I can purchase groceries.
+
+Issues: The story is too broad and combines multiple functionalities, making it difficult to
+estimate and test.
+
+Rewritten: As a customer, I want to pay for my order using an online payment method so that I can
+complete my purchase conveniently.
+
+Story 2 – Delivery Tracking
+
+Original: As a customer, I want to track everything about my delivery so that I know what is
+happening.
+
+Issues: The requirement is vague, lacks a defined scope and is difficult to test.
+
+Rewritten: As a customer, I want to view the delivery agent's current location on a map so that I
+can estimate when my groceries will arrive.
+
+TASK 4 – ACCEPTANCE CRITERIA
+============================
+
+US02 – Search Products
+----------------------
+
+Scenario 1: Successful Search
+
+- Given the customer is on the product browsing page.
+- When the customer searches for "Milk".
+- Then the application displays matching milk products.
+
+Scenario 2: No Matching Products (Negative Scenario)
+
+- Given the customer is on the product browsing page.
+- When the customer searches for a product that does not exist.
+- Then the application displays a "No products found" message.
+
+US05 – Add Products to Cart
+---------------------------
+
+Scenario 1: Successfully Add Product
+
+- Given the customer is viewing an available product.
+- When the customer clicks the Add to Cart button.
+- Then the product is added to the shopping cart with quantity one.
+
+US07 – Select Delivery Address
+------------------------------
+
+Scenario 1: Select Saved Address
+
+- Given the customer has saved delivery addresses.
+- When the customer selects an address during checkout.
+- Then the application displays the selected address as the delivery destination.
+
+US08 – Online Payment
+---------------------
+
+Scenario 1: Successful Payment
+
+- Given the customer has reviewed the order and selected an online payment method.
+- When the customer completes the payment successfully.
+- Then the application confirms the payment and creates the order.
+
+US11 – Track Delivery Location
+------------------------------
+
+Scenario 1: View Delivery Agent Location
+
+- Given the customer's order has been dispatched and location updates are available.
+- When the customer opens the delivery tracking page.
+- Then the application displays the delivery agent's current location on a map.
+
+TASK 5 – PRIORITISATION AND ESTIMATION
+======================================
+
+MoSCoW Prioritisation and Fibonacci Story Points
+------------------------------------------------
+
+ID      User Story                        Priority      Story Points
+-----   -------------------------------   -----------   ------------
+US01    Browse products by category       Must Have                3
+US02    Search products by name           Must Have                2
+US03    View product details and prices   Must Have                2
+US04    Filter products by price          Could Have               3
+US05    Add products to cart              Must Have                3
+US06    Update cart quantities            Must Have                2
+US07    Select delivery address           Must Have                3
+US08    Make online payment               Must Have                8
+US09    View order confirmation           Must Have                2
+US10    View order status                 Should Have              3
+US11    Track delivery agent location     Could Have               8
+US12    Receive delivery notifications    Should Have              3
+Total   12 User Stories                                           42
+
+Planning Poker
+--------------
+
+Planning Poker was used as the proposed collaborative estimation approach.
+
+Example: US08 – Online Payment
+
+Developer     Initial Estimate
+-----------   ----------------
+Developer A                  5
+Developer B                  8
+Developer C                 13
+
+Discussion: Developer A considered the payment integration straightforward, Developer B considered
+gateway integration and validation, while Developer C considered security and payment failure
+handling.
+
+Final Agreed Estimate: 8 Story Points.
+
+Reference Story Justification
+-----------------------------
+
+Reference Story: US02 – Search Products
+
+Story Points: 2
+
+US02 was selected as the reference story because it has a clearly defined requirement and relatively
+low complexity. Other stories can be estimated by comparing their complexity and effort against this
+story.
+
+TASK 6 – JIRA BOARD AND DEFINITION OF READY / DONE
+==================================================
+
+JIRA Project Details
+--------------------
+
+Configuration      Value
+----------------   -----------------------
+Project Name       Online Grocery Delivery
+Project Key        OGD
+Project Type       Software Development
+Project Template   Scrum
+
+Epics and User Stories
+----------------------
+
+Epic                User Stories
+-----------------   ----------------------
+Browse and Search   US01, US02, US03, US04
+Cart and Checkout   US05, US06, US07, US08
+Delivery Tracking   US09, US10, US11, US12
+
+JIRA Board Workflow
+-------------------
+
+Status        Description
+-----------   ------------------------------------------------------
+To Do         Stories waiting to be started.
+In Progress   Stories currently under development.
+In Review     Stories undergoing review and testing.
+Done          Stories completed according to the Definition of Done.
+
+Definition of Ready (DoR)
+-------------------------
+
+1. User story is written in the As a / I want / So that format.
+2. Business value is clearly identified.
+3. Acceptance criteria are documented.
+4. Story is small enough to complete within a Sprint.
+5. Dependencies are identified.
+6. Required UI designs or references are available, if applicable.
+7. Story is estimated by Developers.
+8. Story is reviewed and prioritised by the Product Owner.
+9. Major uncertainties are clarified.
+
+Definition of Done (DoD)
+------------------------
+
+1. All acceptance criteria are implemented.
+2. Code is completed according to coding standards.
+3. Unit tests are written and passed.
+4. Integration tests are completed successfully, where applicable.
+5. Code review is completed and approved.
+6. No critical or high-severity defects remain unresolved.
+7. Feature is integrated into the main application.
+8. Functional testing is completed successfully.
+9. Relevant technical documentation is updated.
+10. Feature is demonstrated and accepted by the Product Owner.
+
+JIRA Board Screenshot
+---------------------
+
+[Insert actual JIRA board screenshot showing the three epics, twelve user stories and workflow
+statuses.]
