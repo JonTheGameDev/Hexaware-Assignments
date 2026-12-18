@@ -1,0 +1,180 @@
+
+======================================================================
+1. SPRINT PLANNING SUMMARY
+======================================================================
+
+Average velocity = (21 + 24 + 23) / 3 = 68 / 3 = 22.7, so commitment is
+23 story points.
+
+Stories selected (total 23 points):
+  WAL-101  Top up wallet via UPI/card ................ 5 points
+  WAL-102  View balance and transaction history ...... 2 points
+  WAL-103  Send money wallet to wallet ............... 8 points
+  WAL-104  Transaction PIN/OTP verification .......... 5 points
+  WAL-105  Low-balance alert ......................... 3 points
+
+Sprint Goal:
+By Day 10, a user can top up their wallet, see their balance and history,
+and send money to another wallet secured by a PIN/OTP, with at least 85%
+unit-test coverage on new code and no open Sev-1/Sev-2 defects,
+demonstrated in the Sprint Review.
+
+======================================================================
+2. DAILY STAND-UP - DAY 3
+======================================================================
+
+Asha (WAL-101 Top-up)
+  Yesterday:  Finished the API contract and started the gateway
+              integration.
+  Today:      Complete the gateway call and write the ledger entry.
+  Impediment: Payment-gateway sandbox credentials not received, so
+              integration cannot be tested.
+
+Ravi (WAL-103 Transfer)
+  Yesterday:  Designed the transfer flow with idempotency keys and built
+              the recipient lookup API.
+  Today:      Build the atomic debit/credit service.
+  Impediment: None.
+
+Meena (WAL-104 PIN/OTP)
+  Yesterday:  Completed the threat model and PIN hashing.
+  Today:      Build the 3-attempt lockout logic, then start the OTP
+              integration.
+  Impediment: SMS provider test account not yet provisioned.
+
+Impediment log summary (full entries are in Jira):
+  IMP-01  Gateway sandbox credentials missing
+          Impact: blocks WAL-101 integration testing (about 10 h at risk)
+          Owner: Scrum Master
+          Escalation: vendor account manager, then Product Owner
+          Status: Open, raised Day 3
+  IMP-02  SMS provider test account missing
+          Impact: blocks WAL-104 OTP work (about 8 h at risk)
+          Owner: Scrum Master
+          Escalation: procurement/IT, then Product Owner
+          Status: Open, raised Day 3
+
+======================================================================
+3. BACKLOG RE-PRIORITISATION - REFUND-TO-WALLET (DAY 4)
+======================================================================
+
+Request: The business asks for a refund-to-wallet feature on Day 4.
+
+The team sizes it at 3 points, because it reuses the credit service built
+for WAL-101.
+
+What is added:
+  WAL-108  Refund to wallet (3 points)
+
+What is removed:
+  WAL-105  Low-balance alert (2 points as scoped in the swap), returned to
+           the backlog
+  WAL-102  History-filter part (1 point), split off and deferred; WAL-102
+           becomes 2 points
+
+Net change: zero. The sprint stays at 23 points and the Sprint Goal is
+unchanged.
+
+Who decides:
+  - The Product Owner decides what is added or removed, because they own
+    the backlog and its priority.
+  - The Developers decide whether the change fits. They estimate the
+    refund and confirm the Sprint Goal is still achievable.
+  - The Scrum Master facilitates the discussion and protects the team from
+    further mid-sprint additions.
+  - Only the Product Owner could cancel the sprint, and only if the Sprint
+    Goal became obsolete. That is not the case here.
+
+======================================================================
+4. SPRINT BURNDOWN (10 DAYS)
+======================================================================
+
+Total scope: 23 points. Points burn only when a story meets the
+Definition of Done.
+
+  Day   Ideal remaining   Actual remaining   Story completed
+  0     23.0              23
+  1     20.7              23
+  2     18.4              21                 WAL-102 (2)
+  3     16.1              21
+  4     13.8              21
+  5     11.5              16                 WAL-101 (5)
+  6      9.2              13                 WAL-108 (3)
+  7      6.9               8                 WAL-104 (5)
+  8      4.6               8
+  9      2.3               0                 WAL-103 (8)
+  10     0.0               0
+
+Interpretation:
+  - Slow start: the actual line was flat for the first four days. At
+    Day 4 the team was 7.2 points behind the ideal line (21 vs 13.8)
+    because several large stories were in progress at once and none had
+    finished.
+  - No scope spike: the Day 4 refund swap was net zero, so the actual line
+    shows no upward jump.
+  - Recovery: the team caught up from Day 5 and finished on Day 9, leaving
+    one day of buffer.
+  - Risk: the 8-point story WAL-103 only burned down on Day 9. Splitting it
+    into smaller stories and limiting work in progress would give a smoother
+    burn and earlier warning.
+
+(Burndown chart screenshot attached.)
+
+======================================================================
+5. SPRINT RETROSPECTIVE
+======================================================================
+
+What went well:
+  - Daily stand-ups surfaced both impediments within a day.
+  - The mid-sprint refund request was handled in one conversation with the
+    Product Owner and added no extra points.
+  - Reusing the WAL-101 credit service kept the refund cheap.
+
+What to improve:
+  - Stories were too large; the 8-point story finished only on Day 9.
+  - External dependencies (payment sandbox, SMS account) were discovered
+    late.
+  - Too many stories were in progress at once, so the burndown stayed flat
+    early in the sprint.
+
+Action items:
+  1. Add a "dependencies and environments ready" check to the Definition of
+     Ready.
+     Owner: Scrum Master
+     Due: next sprint planning
+  2. Split stories larger than 5 points and cap work in progress at
+     3 stories.
+     Owner: Product Owner and Tech Lead
+     Due: next refinement session
+
+======================================================================
+6. DEFINITION OF DONE MAPPED TO THE BUILD PIPELINE
+======================================================================
+
+A story is counted as Done only after it passes all four stages below.
+
+BUILD
+  DoD criteria: code compiles, lint passes, dependency and security scan is
+  clean.
+  Gate: every push to a feature branch triggers CI; a failure blocks the
+  pull request.
+
+TEST
+  DoD criteria: unit tests pass with at least 85% coverage on new code;
+  integration tests pass against the sandbox; no Sev-1/Sev-2 defects open.
+  Gate: the pipeline fails if coverage drops or any test fails.
+
+REVIEW
+  DoD criteria: at least one peer approval; acceptance criteria verified;
+  Product Owner confirms the behaviour in staging.
+  Gate: the pull request cannot be merged without approval.
+
+MERGE
+  DoD criteria: pipeline is green and approvals are in; the change is
+  merged to main and auto-deployed to staging.
+  Gate: merge is allowed only when all earlier gates pass; the story then
+  moves to Done on the Jira board.
+
+This mapping keeps the "points completed" figure honest, because no story
+burns down until every stage has passed.
+
